@@ -1,0 +1,3 @@
+use python3 -m http.server
+i wanted to have a basic way of visualising the notes for given chords and modes
+

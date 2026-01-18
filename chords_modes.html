@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>Basic fretboard</h1>
+
+<canvas id="myCanvas" width="1200" height="350" style="border:1px solid black;">
+Sorry, your browser does not support canvas.
+</canvas>
+
+<script src="fretboard.js"></script>
+
+<script>
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+
+W = 1200
+H = 350
+STRINGY = 50
+CURRSTRINGY = STRINGY
+STRINGX = 100
+CURRSTRINGX = STRINGX
+
+function drawFretboard() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "black";
+    ctx.strokeSytle = "black";
+    drawStrings(STRINGY, CURRSTRINGY);
+    drawNut(STRINGY, H);
+    drawFrets(CURRSTRINGX, STRINGX, STRINGY, H);
+    drawSingleFretMarker(STRINGX, STRINGY, 3);
+    drawSingleFretMarker(STRINGX, STRINGY, 5);
+    drawSingleFretMarker(STRINGX, STRINGY, 7);
+    drawSingleFretMarker(STRINGX, STRINGY, 9);
+    drawDoubleFretMarker(STRINGX, STRINGY, 12);
+}
+
+function drawNotes(intervals, keyname) {
+    // get notes for a major C
+    //notes = getNotes([0, 4, 7], "C");
+    console.log("drawNotes " + intervals + " " + typeof(intervals) + " " + keyname + " " + typeof(keyname));
+    let notes = getNotes(intervals, keyname);
+    //console.log("rv notes " + notes);
+    // get the frets for all notes returned on all strings
+    for(let j = 1; j <= 6; j++) {
+        for(let i = 0; i < notes.length; i++) {
+	    //console.log("string " + j + " noteToGet " + notes[i] + " " + i + " " + notes.length);
+            let fretNo = getFretsForNoteOnString(j, notes[i])
+            //console.log("drawNotes string " + j + " notes " + notes[i] + " rv fretNo " + fretNo);
+	    drawFrettedNote(fretNo, j, notes[i], STRINGX, STRINGY);
+        }
+    }
+}
+
+/*
+// get notes for a major A
+notes = getNotes([0, 4, 7], "A");
+//console.log("rv notes " + notes);
+// get the frets for all notes returned on all strings
+for(let j = 1; j <= 6; j++) {
+    for(let i = 0; i < notes.length; i++) {
+        fretNo = getFretsForNoteOnString(j, notes[i])
+        //console.log("string " + j + " notes " + notes[i] + " rv fretNo " + fretNo);
+        //drawFrettedNote(fretNo, j, notes[i], STRINGX, STRINGY);
+    }
+}
+*/
+
+function drawClick() {
+    // handler for button
+    // get the current selected key and chord etc
+    var keyname = document.getElementById("key");
+    var keyvalue = keyname.value;
+    var chordname = document.getElementById("chord");
+    var chordvalue = chordname.value;
+    var modename = document.getElementById("mode");
+    var modevalue = modename.value;
+    //console.log(keyvalue);
+    //console.log(chordvalue);
+    intervalArray = chordvalue.split(",");
+    modeintervalArray = modevalue.split(",");
+    //console.log("intervalArray " + intervalArray + " " + typeof(intervalArray) + " " + keyvalue);
+    //drawNotes(chordvalue, keyvalue);
+    drawFretboard();
+    if(intervalArray.length > 0) {
+        drawNotes(intervalArray, keyvalue);
+    }
+    if(modeintervalArray.length > 0) {
+        drawNotes(modeintervalArray, keyvalue);
+    }
+}
+
+drawFretboard();
+//drawNotes([0,4,7], "C");
+
+</script>
+
+<br>
+<br>
+<select id="key" name="key">
+	<option value="C" selected="selected">C</option>
+	<option value="C#">C#</option>
+	<option value="D">D</option>
+	<option value="D#">D#</option>
+	<option value="E">E</option>
+	<option value="F">F</option>
+        <option value="F#">F#</option>
+        <option value="G">G</option>
+        <option value="G#">G#</option>
+        <option value="A">A</option>
+	<option value="A#">A#</option>
+        <option value="B">B</option>
+</select>
+
+<select id="chord" name="chord">
+	<option value="" selected="selected">none</option>
+	<option value="0,4,7">major</option>
+	<option value="0,3,7">minor</option>
+	<option value="0,2,7">sus2</option>
+	<option value="0,5,7">sus4</option>
+	<option value="0,4,6">b5</option>
+	<option value="0,2,4,7">add9</option>
+	<option value="0,7">5</option>
+	<option value="0,4,8">+</option>
+	<option value="0,3,6,9">o</option>
+	<option value="0,4,7,9">6</option>
+	<option value="0,2,4,9">6/9</option>
+	<option value="0,2,3,7,9">min6/9</option>
+	<option value="0,3,7,9">min6</option>
+	<option value="0,4,10">7</option>
+	<option value="0,5,7,10">7sus</option>
+	<option value="0,3,7,10">min7</option>
+	<option value="0,3,6,10">min7b5</option>
+	<option value="0,4,8,10">7+</option>
+	<option value="0,4,6,10">7b5</option>
+	<option value="0,4,7,11">maj7</option>
+	<option value="0,4,10,11">maj7b5</option>
+	<option value="0,3,7,11">min(maj7)</option>
+	<option value="0,1,4,10">7b9</option>
+	<option value="0,3,4,10">7#9</option>
+	<option value="0,1,4,8,10">7+b9</option>
+	<option value="0,2,3,7,10">min9</option>
+	<option value="0,2,4,7,10">9</option>
+	<option value="0,2,4,8,10">9+</option>
+	<option value="0,2,4,6,10">9b5</option>
+	<option value="0,2,4,7,11">maj9</option>
+	<option value="0,2,4,6,10">9#11</option>
+	<option value="0,2,3,7,11">min9maj7</option>
+	<option value="0,2,5,7,10">11</option>
+	<option value="0,3,5,7,10">min11</option>
+	<option value="0,2,4,9,10">13</option>
+	<option value="0,1,4,9,10">13b9</option>
+	<option value="0,1,4,6,9,10">13b9b5</option>
+
+</select>
+
+<select id="mode" name="mode">
+	<option value="" selected="selected">none</option>
+	<option value="0,2,4,5,7,9,11">ionion</option>
+	<option value="0,2,3,5,7,9,10">dorian</option>
+	<option value="0,1,3,5,7,8,10">phrygian</option>
+	<option value="0,2,4,6,7,9,11">lydian</option>
+	<option value="0,2,4,5,7,9,10">mixolydian</option>
+	<option value="0,2,3,5,7,8,10">aeolian</option>
+	<option value="0,1,3,5,6,8,10">locrian</option>
+
+	<option value="0,2,3,5,7,9,11">melodic minor 1 (ascending)</option>
+	<option value="0,1,3,5,7,9,10">melodic minor 2 (phrygian #6 - java)</option>
+	<option value="0,2,4,6,8,9,11">melodic minor 3 (lydian augmented)</option>
+	<option value="0,2,4,6,7,9,10">melodic minor 4 (overtone)</option>
+	<option value="0,2,4,5,7,8,10">melodic minor 5 (hindustan)</option>
+	<option value="0,2,3,5,6,8,10">melodic minor 6 (locrian #2)</option>
+	<option value="0,1,3,4,6,8,10">melodic minor 7 (superlocrian)</option>
+
+	<option value="0,2,3,5,7,8,11">harmonic minor 1</option>
+	<option value="0,1,3,5,6,9,10">harmonic minor 2</option>
+	<option value="0,2,4,5,8,9,11">harmonic minor 3</option>
+	<option value="0,2,3,6,7,9,10">harmonic minor 4 (romanian)</option>
+	<option value="0,1,4,5,7,8,10">harmonic minor 5 (spanish gypsy)</option>
+	<option value="0,3,4,6,7,9,11">harmonic minor 6</option>
+	<option value="0,1,3,4,6,8,9">harmonic minor 7</option>
+
+	<option value="0,1,4,5,7,8,11">double harmonic 1 (byzantine)</option>
+        <option value="0,3,4,6,7,10,11">double harmonic 2</option>
+        <option value="0,1,3,4,7,8,9">double harmonic 3</option>
+        <option value="0,2,3,6,7,8,11">double harmonic 4 (hungarian minor)</option>
+        <option value="0,1,4,5,6,9,10">double harmonic 5 (oriental)</option>
+        <option value="0,3,4,5,8,9,11">double harmonic 6</option>
+        <option value="0,1,2,5,6,8,9">double harmonic 7</option>
+
+</select>
+
+<button onclick="drawClick()">Draw Notes</button>
+
+</body>
+</html>
